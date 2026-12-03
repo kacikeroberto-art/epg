@@ -20,11 +20,18 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 UA = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
-BASE = "https://mi.tv/cl/canales/"
+BASE = "https://mi.tv/{pais}/canales/"
+ZONAS = {"cl": "America/Santiago", "py": "America/Asuncion",
+         "ar": "America/Argentina/Buenos_Aires", "mx": "America/Mexico_City",
+         "co": "America/Bogota", "pe": "America/Lima", "br": "America/Sao_Paulo",
+         "uy": "America/Montevideo", "ve": "America/Caracas", "ec": "America/Guayaquil",
+         "bo": "America/La_Paz", "gt": "America/Guatemala", "hn": "America/Tegucigalpa",
+         "sv": "America/El_Salvador", "cr": "America/Costa_Rica", "pa": "America/Panama",
+         "do": "America/Santo_Domingo", "us": "America/New_York"}
 DIAS_ES = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"]
 
 ITEM = re.compile(
-    r'<li\s*>\s*<a href="(?P<href>/cl/programas/[^"]+)" class="program-link">(?P<cuerpo>.*?)</li>',
+    r'<li[^>]*>\s*<a href="(?P<href>/[a-z]{2}/programas/[^"]+)" class="program-link">(?P<cuerpo>.*?)</li>',
     re.S)
 HORA = re.compile(r'class="time">\s*([0-9]{2}):([0-9]{2})')
 TITULO = re.compile(r"<h2>\s*(.*?)\s*</h2>", re.S)
@@ -49,10 +56,11 @@ def bajar(url, intentos=3):
     return ""
 
 
-def desfase_horas(fecha):
+def desfase_horas(fecha, pais="cl"):
     try:
         from zoneinfo import ZoneInfo
-        return int(fecha.replace(tzinfo=ZoneInfo("America/Santiago")).utcoffset().total_seconds() // 3600)
+        zona = ZONAS.get(pais, "America/Santiago")
+        return int(fecha.replace(tzinfo=ZoneInfo(zona)).utcoffset().total_seconds() // 3600)
     except Exception:
         return -3 if fecha.month in (9, 10, 11, 12, 1, 2, 3, 4) else -4
 
@@ -72,7 +80,7 @@ def main():
 
     mapa = json.loads(Path(args.mapa).read_text(encoding="utf-8"))
     hoy = datetime.now()
-    desfase = desfase_horas(hoy)
+    desfase = desfase_horas(hoy, "cl")
 
     rutas = [("ayer", hoy - timedelta(days=1)), ("", hoy), ("manana", hoy + timedelta(days=1))]
     for i in range(2, args.dias):
@@ -84,10 +92,15 @@ def main():
     fallos = []
 
     for n, (canal, slug) in enumerate(sorted(mapa.items()), 1):
-        cid = f"mitv.{slug}"
+        if "/" in slug:
+            pais, slug_real = slug.split("/", 1)
+        else:
+            pais, slug_real = "cl", slug
+        cid = f"mitv.{slug_real}"
         nombres[cid] = canal
+        desfase = desfase_horas(hoy, pais)
         for ruta, fecha in rutas:
-            url = BASE + slug + "/" + (ruta + "/" if ruta else "")
+            url = BASE.format(pais=pais) + slug_real + "/" + (ruta + "/" if ruta else "")
             pagina = bajar(url)
             time.sleep(args.pausa)
             if not pagina:
