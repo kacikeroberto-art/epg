@@ -23,7 +23,6 @@ ESPN.4.HD.uy
 ESPN.5.co
 ESPN.6.HD.co
 ESPN.7.HD.co
-FRANCE.24.ESPAÑOL.HD.uy
 Food.Network.co
 HBO.PLUS.HD.uy
 HBO.XTREME.co
@@ -37,6 +36,7 @@ I175.16794.schedulesdirect.org
 I192.27773.schedulesdirect.org
 I217.59582.schedulesdirect.org
 I221.45955.schedulesdirect.org
+I348.105781.schedulesdirect.org
 I406.74450.schedulesdirect.org
 I424.89610.schedulesdirect.org
 I444.130329.schedulesdirect.org
@@ -59,6 +59,7 @@ Universal.TV.co
 Warner.Channel.co
 [UNICO].Universal.Comedy.uy
 [UNIPR].Universal.Premiere.uy
+mega.megados
 mitv.animal-planet-hd
 mitv.antena-3
 mitv.boomerang-cartoon
