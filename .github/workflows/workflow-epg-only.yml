@@ -2,11 +2,14 @@ name: Actualizar EPG
 
 # Publica SOLO la guia. El repositorio no contiene la lista ni URLs de streaming:
 # solo ids de canal (ids.txt), las fuentes publicas de EPG, los extractores web
-# (pantallazo.cl, mi.tv, tntsports.cl) y, si existe, desfases.json.
+# (mi.tv, tntsports.cl) y, si existe, desfases.json.
+#
+# pantallazo.cl quedo fuera el 2026-12-03: dejo de publicar la parrilla
+# (la pagina /programacion-tv/ quedo vacia y las rutas por canal dan 404).
 
 on:
   schedule:
-    - cron: "0 10 * * *"     # 10:00 UTC = 07:00 en Chile, cuando pantallazo ya cambio de dia
+    - cron: "0 10 * * *"     # 10:00 UTC = 07:00 en Chile
   workflow_dispatch:
 
 permissions:
@@ -22,9 +25,6 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Guia de pantallazo.cl
-        run: python epg-pantallazo.py --out epg-pantallazo.xml
-
       - name: Guia de mi.tv
         run: python epg-mitv.py --out epg-mitv.xml --dias 3
 
@@ -35,7 +35,7 @@ jobs:
         run: |
           python epg-merge.py \
             --ids-file ids.txt \
-            --epg "$(paste -sd, epg-sources.txt),epg-pantallazo.xml,epg-mitv.xml,epg-tnt.xml" \
+            --epg "$(paste -sd, epg-sources.txt),epg-mitv.xml,epg-tnt.xml" \
             --days 3 \
             --out epg-tv.xml
 
