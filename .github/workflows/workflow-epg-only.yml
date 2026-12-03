@@ -31,11 +31,14 @@ jobs:
       - name: Guia oficial de TNT Sports
         run: python epg-tnt.py --out epg-tnt.xml --dias 4
 
+      - name: Guia de Mega
+        run: python epg-mega.py --out epg-mega.xml
+
       - name: Generar la guia
         run: |
           python epg-merge.py \
             --ids-file ids.txt \
-            --epg "$(paste -sd, epg-sources.txt),epg-mitv.xml,epg-tnt.xml" \
+            --epg "$(paste -sd, epg-sources.txt),epg-mitv.xml,epg-tnt.xml,epg-mega.xml" \
             --days 3 \
             --out epg-tv.xml
 
